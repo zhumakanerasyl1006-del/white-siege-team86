@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Щелкунчик: Белая осада</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#1b1740;font-family:"Trebuchet MS",Verdana,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:fixed;top:8px;left:10px;text-shadow:0 1px 3px #000;pointer-events:none;font-size:clamp(14px,2.4vw,20px)}
+#hp{color:#ff5a6e;letter-spacing:2px;font-size:1.4em}#sn{color:#bfe6ff}#dsh{color:#ffd34d}
+#obj{position:fixed;top:8px;left:50%;transform:translateX(-50%);background:#0b0a24b0;border:1px solid #ffd34d;border-radius:10px;padding:6px 14px;font-weight:700;text-align:center;pointer-events:none;font-size:clamp(12px,2.2vw,18px);max-width:50vw}
+#toast,#pr{position:fixed;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;font-weight:700;text-shadow:0 1px 4px #000}
+#toast{top:62px;background:#fff8dcf0;color:#3a2a10;border:2px solid #d9a227;border-radius:10px;padding:8px 14px;opacity:0;transition:opacity .3s;max-width:80vw}#toast.on{opacity:1}
+#pr{bottom:90px;color:#ffd34d;font-size:20px}
+#ch{position:fixed;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;pointer-events:none;display:none}
+#js{position:fixed;left:24px;bottom:24px;width:130px;height:130px;border-radius:50%;background:#ffffff22;border:2px solid #ffffff55;display:none;touch-action:none}
+#kn{position:absolute;left:35px;top:35px;width:60px;height:60px;border-radius:50%;background:#ffffff88}
+#tb{position:fixed;right:14px;bottom:20px;display:none;gap:10px;flex-wrap:wrap;justify-content:flex-end;width:230px}
+#tb button{width:100px;height:74px;font-size:17px}
+button{font:700 16px inherit;font-family:inherit;color:#fff;background:#24468c;border:2px solid #7aa0e0;border-radius:12px;padding:10px 16px;cursor:pointer;touch-action:manipulation}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#0b0a24d9;text-align:center;padding:16px}.hid{display:none!important}
+.ov h1{margin:0;font-size:clamp(34px,8vw,66px);color:#ffd34d}.ov h2{margin:0;font-size:clamp(15px,3vw,24px)}.ov p{max-width:600px;margin:2px;font-size:clamp(13px,2.3vw,17px)}
+.ov button{font-size:22px;background:#c8283a;border-color:#ffd34d;padding:12px 32px}.ov button.s{font-size:16px;background:#24468c;padding:8px 18px}
+.st p{opacity:0;animation:f 1s forwards}.st p:nth-child(1){animation-delay:.3s}.st p:nth-child(2){animation-delay:3s}.st p:nth-child(3){animation-delay:6s}@keyframes f{to{opacity:1}}
+#snd{position:fixed;top:8px;right:10px;padding:6px 10px}
+#view{position:fixed;right:9px;top:48px;padding:5px 9px;font-size:13px;background:#182947e8}#cross{position:fixed;pointer-events:none;top:50%;left:50%;transform:translate(-50%,-50%);width:7px;height:7px;border:2px solid white;border-radius:50%;box-shadow:0 0 0 1px #122039,0 0 5px #071323}#ch{z-index:1}#pause label{font-size:14px}@media(max-width:520px){#view{top:68px}#tb{width:48vw;gap:5px}#tb button{width:22vw;height:54px;font-size:14px}#toast{top:108px}}
+:root{--cream:#f7dfad;--night:#142638;--brass:#daa44e}
+.ov{background:linear-gradient(155deg,#102333ef,#19233be8 60%,#40313beb);overflow:auto;box-sizing:border-box}
+.ov h1{font-family:Georgia,serif;color:var(--cream);font-size:clamp(30px,6vw,68px)}
+.ov h2{color:#b8d3de;letter-spacing:.05em}.ov p{line-height:1.45}
+.ov button{border-radius:6px;background:#a9393e;border:1px solid #e6b96e}
+.ov button.s,dialog button{background:#284456;border:1px solid #859da4;color:white}
+.st p{opacity:1;animation:none}
+#journal{background:#162e3b;color:#fff3d3;border:1px solid #d9b980;border-radius:10px;max-height:80dvh;width:min(84vw,480px);overflow:auto}
+#journal::backdrop{background:#081320c9}#entries{list-style:none;padding-left:0;line-height:1.65}
+.ind{position:fixed;pointer-events:none;color:#ffad69;text-shadow:0 1px 4px #3a1608;display:none}
+#pauseMobile{position:fixed;right:55px;top:8px;padding:6px 10px}
+#tb,#tb button,#js{touch-action:none}body{overscroll-behavior:none}#tb{bottom:max(12px,env(safe-area-inset-bottom))}
+@media(pointer:coarse){
+ #hud{font-size:12px;top:4px;left:6px}#obj{font-size:12px;left:45%;max-width:37vw;padding:4px 6px}#view{font-size:11px;top:44px}
+ #toast{font-size:12px;top:82px}#pr{font-size:14px;bottom:32%;max-width:56vw}
+ #tb{width:148px;gap:4px;right:8px}#tb button{width:70px;height:50px;padding:2px;font-size:12px}
+ #js{width:100px;height:100px;left:12px;bottom:14px}#kn{width:44px;height:44px;top:28px;left:28px}
+ .ov{gap:6px}.ov button{padding:7px 19px}.ov p{max-width:38em}.desktop-help{display:none}
+}
+@media(max-height:480px){.ov{justify-content:safe center}.ov h1{font-size:29px}.ov button{font-size:15px}.ov p{font-size:12px}#toast{top:49px;max-width:44vw}}
+#bearing{pointer-events:none;position:fixed;left:49%;top:20%;font-size:25px;color:#ffe674;text-shadow:0 0 8px #b76815;line-height:1}#bearing::first-letter{color:inherit}#menu{background:radial-gradient(ellipse at 72% 75%,#502c47cc,transparent 64%),linear-gradient(115deg,#081521f0,#19384ccf);gap:13px}#menu h1{font-size:clamp(40px,7vw,86px);line-height:1.03;color:#fff2d5}#menu h2{font-size:clamp(12px,2vw,20px);text-transform:uppercase;letter-spacing:.17em;color:#efcb8f}#menu p{max-width:32em}button:focus-visible{outline:3px solid #ffdc7a}
+#dfl{font-size:.62em;font-weight:700;letter-spacing:.08em;color:#bfe6ff;opacity:.95}#dfl[data-d=easy]{color:#8fe3a0}#dfl[data-d=hard]{color:#ff9a8a}
+#dfs{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:760px;margin:2px 0 4px}
+#menu .df{position:relative;display:flex;flex-direction:column;gap:3px;align-items:center;width:min(230px,28vw);min-width:150px;padding:20px 10px 10px;font-size:15px;background:#18303fcc;border:2px solid #5d7c8a;border-radius:10px;color:#e8f0f4}
+#menu .df b{font-size:22px;letter-spacing:.06em}#menu .df em{font-style:normal;font-size:13px;color:#efcb8f}#menu .df small{font-size:12px;font-weight:400;line-height:1.3;opacity:.85}
+#menu .df.on{border-color:#ffd34d;background:#2b4a42e6;box-shadow:0 0 0 2px #ffd34d55,0 0 18px #ffd34d66}
+#menu .df[data-d=easy]{border-color:#7fd69a}#menu .df[data-d=easy].on{border-color:#ffd34d}
+#menu .rec{position:absolute;top:-11px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#ffd34d;color:#3a2a10;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px}
+@media(max-width:560px){#menu .df{width:44vw;min-width:0;padding-top:18px}#menu .df small{display:none}#menu .df[data-d=easy]{width:92vw}#menu .df[data-d=easy] small{display:block}}
+</style></head><body><button id="skipI" class="hid" style="position:fixed;right:16px;bottom:18px;z-index:30;padding:10px 18px;font-size:16px;border-radius:10px;border:2px solid #ffd34d;background:#1b1740cc;color:#fff">Пропустить ▸</button>
+<canvas id="c"></canvas>
+<div id="hud"><div id="dfl"></div><div id="hp"></div><div id="sn"></div><div id="dsh"></div><small id="street"></small></div>
+<div id="obj"></div><div id="toast"></div><div id="pr"></div><div id="ch"></div>
+<div id="js"><div id="kn"></div></div>
+<div id="tb"><button id="bT">Бросок</button><button id="bW">Стена</button><button id="bD">Рывок</button><button id="bE" class="hid">Действие</button></div>
+<button hidden id="pauseMobile" aria-label="Пауза">Ⅱ</button><span hidden id="bearing" aria-label="Направление к цели">▲</span><span id="cross" hidden></span><button id="view">V · Камера</button><button id="snd">🔊</button>
+<div id="menu" class="ov st"><h2>Рождественская Караганда</h2><h1>Щелкунчик<br>Белая осада</h1>
+<p>Мышиный король похитил принцессу. Разбей снежком ледяную клетку и верни городу лето.</p>
+<div id="dfs" role="radiogroup" aria-label="Сложность">
+<button class="df on" data-d="easy" role="radio" aria-checked="true"><span class="rec">★ Рекомендуем для первого прохождения</span><b>ЛЁГКО</b><em>EASY · 3–5 минут</em><small>Меньше врагов, медленные мыши и редкие выстрелы, много здоровья и снега</small></button>
+<button class="df" data-d="normal" role="radio" aria-checked="false"><b>СРЕДНЕ</b><em>NORMAL · 5–7 минут</em><small>Сбалансированный бой, обычный урон и запасы</small></button>
+<button class="df" data-d="hard" role="radio" aria-checked="false"><b>СЛОЖНО</b><em>HARD · 7–10 минут</em><small>Больше мышей, быстрые и точные лучники, мало снега</small></button>
+</div>
+<button id="play">Играть · ЛЁГКО</button><button id="showRun" class="s">Быстрый показ для жюри · весь путь · ЛЁГКО</button>
+<button class="s" data-journal>Достижения и этапы</button><button class="s" id="openSet">Управление и настройки</button></div>
+<div id="pause" class="ov hid"><h1>Пауза</h1><p>V — камера · WASD — бег · Shift — фиксация мыши вкл/выкл · мышь — прицел · ЛКМ — снежок (удержи — ком) · ПКМ/Q — стена · Пробел — рывок · E — действие · Esc — пауза</p><button class="s" id="pauseView">Камера: От первого лица</button><label><input type="checkbox" checked id="bob"> Покачивание камеры</label><label><input type="checkbox" id="low"> Экономная графика</label><button class="s" data-journal>Достижения и этапы</button><button id="resume">Продолжить</button></div>
+<div id="lose" class="ov hid"><h1>ПОРАЖЕНИЕ. МЫШИНЫЙ КОРОЛЬ ПОБЕДИЛ</h1><h2 id="lsd"></h2><p>Ледяные стрелы разбили последний щит. Снежная стена укроет от следующего выстрела.</p><button id="retry" class="s">Повторить эпизод</button><button id="again" class="s">Начать игру заново</button><button id="toMenu" class="s">Главное меню</button></div>
+<div id="win" class="ov hid"><h1>ПОБЕДА! КАРАГАНДА СПАСЕНА</h1><h2 id="ws"></h2><p id="wl"></p><button class="s" data-journal>Достижения и этапы</button><button id="again2" class="s">Играть снова</button><button id="toMenu2" class="s">Главное меню</button></div>
+<dialog id="settings" style="background:#1b1740;color:#fff;border:2px solid #ffd34d;border-radius:12px;max-width:520px"><h2>Управление и настройки</h2><p>WASD — бег · мышь — прицел · ЛКМ — снежок (удержи — большой ком) · Q/ПКМ — стена · Пробел — рывок · E — действие · V — камера · Shift — фиксация мыши · Esc — пауза. На телефоне: джойстик слева, свободный обзор справа.</p><label>Громкость <input type="range" id="volS" min="0" max="100"></label><br><label>Чувствительность камеры <input type="range" id="sensS" min="40" max="250"></label><br><label><input type="checkbox" id="lowS"> Экономная графика</label><br><button id="setClose" class="s">Закрыть</button></dialog>
+<div id="fx" style="position:fixed;inset:0;z-index:24;pointer-events:none;opacity:0;background:#000"></div>
+<dialog id="journal"><h2>Достижения и этапы</h2><p>Отмечены пройденные этапы и дома, в которых ты побывал.</p><ul id="entries"></ul><h3>Кто в буране</h3><p>Крысиные лучники атакуют отрядами и стреляют сосульками. Стрела застревает в снежном укрытии. Угольный трон в глубине шахты принадлежит Трёхголовому Мышиному королю.</p><button id="closeJournal">Вернуться</button></dialog>
+<script><!--THREE--></script>
+<script><!--GAME--></script>
+</body></html>
